@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <input id="nick" placeholder="닉네임" />
+  <button onclick="join()">입장</button>
+  <br /><br />
+  <input id="msg" placeholder="메시지" />
+  <button onclick="sendMsg()">전송</button>
+
+  <ul id="chat"></ul>
+
+  <script>
+    const ws = new WebSocket(
+      "wss://supreme-lamp-4j59464gq7g7hj4ww-3001.app.github.dev"
+    );
+
+    let isOpen = false;
+
+    ws.onopen = () => {
+      console.log("✅ WebSocket 연결됨");
+      isOpen = true;
+    };
+
+    ws.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      const li = document.createElement("li");
+      li.innerText = data.text;
+      document.getElementById("chat").appendChild(li);
+    };
+
+    function join() {
+      if (!isOpen) return alert("아직 서버 연결 중이야");
+      ws.send(
+        JSON.stringify({
+          type: "join",
+          nickname: document.getElementById("nick").value,
+        })
+      );
+    }
+
+    function sendMsg() {
+      if (!isOpen) return alert("아직 서버 연결 중이야");
+      ws.send(
+        JSON.stringify({
+          type: "chat",
+          text: document.getElementById("msg").value,
+        })
+      );
+    }
+  </script>
+</body>
+</html>
